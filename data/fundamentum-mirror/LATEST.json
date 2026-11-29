@@ -1,11 +1,11 @@
 {
   "claim_promotion": false,
   "entry_count": 1416,
-  "full_index_sha256": "251c9d1b72f9ea128614dfcfa005e520721cba36fad226cb1fad38adfe5f7168",
+  "full_index_sha256": "cd7c60fcb642a95496ab5a2b87862d362885fc49bf90c3f1b8be6d0dd84dceae",
   "janus_access": "READ_DERIVE_CANDIDATES_ONLY",
-  "key_research_sha256": "ac8a5ba5087bf1ec0a448b00da77a5cba6ab46a79424ace59b7b774ffb3d0f6c",
+  "key_research_sha256": "3fd8eba7531a028afbdbe5041c2014f71609d8d03c2efae1fab5d2e80077734f",
   "schema": "janus.hrain.fundamentum_memory_pointer.v1",
-  "source_commit": "b0908934e36cfac7d7d052565e9272ecb10685e9",
+  "source_commit": "15ad2bc3ca8acbc69847c5900f8aa4488af02d83",
   "source_mutation": false,
   "status": "READY"
 }
