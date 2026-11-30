@@ -1,12 +1,12 @@
 {
   "claimPromotionPerformed": false,
-  "documentCount": 135,
-  "documentMapHash": "66636ed3b853663885e91d62804fe88641b06d8f1b6016475d3f1b11079c1b16",
-  "objectCount": 135,
-  "projectionSha256": "5fc8f35be87b7aefc2ce59cb7330b4990ff28ca64b0f20e3c6450614d883ef95",
-  "receiptHash": "bb43a79b41cb76a6409c7bf0580661fbaa17b554709a378f3e34bd06d48d8cee",
+  "documentCount": 250,
+  "documentMapHash": "94cebc366fe623c5ddd45f6e966ae58742306adf8bd1739c2565b8ceb2bd7f77",
+  "objectCount": 250,
+  "projectionSha256": "a31174d1bae8c178448b805e57939070a8327a45ffbe16a2b01548b6794ad6d0",
+  "receiptHash": "f51175164facb5c1e868ab4a4c9ec2ea1121827a5865b35a92528667d34036b6",
   "registryMutationPerformed": false,
   "schema": "janus.hrain.topa_semantic_prepare_receipt.v1",
-  "sourceCommit": "31e4b49285bafd9d7f088a27a7c340dc65bc6076",
+  "sourceCommit": "f31fc00a051145a1897aadceeca778180f108bcf",
   "status": "PASS"
 }
