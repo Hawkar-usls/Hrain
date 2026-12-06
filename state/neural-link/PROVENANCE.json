@@ -1,10 +1,10 @@
 {
   "cross_repository_write": false,
-  "event_count": 44,
+  "event_count": 45,
   "hashes": {
-    "HEAD.json": "aebf5b4d9573125628c30a7a1b63e446eaa37ddedee38c5a8dedc695fd32ac4e",
+    "HEAD.json": "a4b254fcc1b08293efa80bc3830332e91d52132bf0bf4df1856d62985666bfff",
     "MANIFEST.json": "a9b46b9d735e8d89f4bb4de33b934686669fc401aa44676be626dcd9493995fd",
-    "RECENT.json": "25dfe462f01283f63f72d0a6a7fcde68b2235174365d61461db5a89b28e808e1"
+    "RECENT.json": "3c86edfc45a20c901638b4f2bbde743dd72f109457cb7bd542ca5f86f23c23be"
   },
   "laws": [
     "META_REGISTRY_DB -> HRAIN -> TERMINAL",
@@ -18,7 +18,7 @@
   "mirror_grants_authority": false,
   "read_only_mirror": true,
   "schema": "janus.hrain.neural_link_memory_provenance.v1",
-  "source_commit": "e44a584d1667f34bc2b3e38e0e5340d5a0c124f0",
+  "source_commit": "df9e15495d973a0af027023429c8a91c99483779",
   "source_path": "data/JANUS-NEURAL-LINK/",
   "source_repository": "Hawkar-usls/janus-meta-registry",
   "status": "VERIFIED_READ_ONLY_MIRROR",
