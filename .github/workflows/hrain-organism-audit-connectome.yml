@@ -1,0 +1,82 @@
+name: HRAiN organism audit connectome
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/hrain-organism-audit-connectome.yml'
+permissions:
+  contents: read
+concurrency:
+  group: hrain-organism-audit-connectome
+  cancel-in-progress: false
+jobs:
+  evidence-graph:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/janus-meta-registry
+          ref: e277f1cef1390404fa5fd15550f7ddc4aed02e97
+          path: _audit_source
+          persist-credentials: false
+          sparse-checkout: |
+            data/JANUS-FULL-ORGANISM-AUDIT-2026-12-09.json
+            data/JANUS-FULL-ORGANISM-AUDIT-2026-12-09
+          sparse-checkout-cone-mode: false
+      - name: Run original HRAiN relation engine, bounded incremental verification
+        run: |
+          python - <<'PY'
+          import json,hashlib
+          from collections import defaultdict
+          from pathlib import Path
+          from tools import janus_full_json_relations as native
+          root=Path.cwd()
+          audit_path=root/'_audit_source/data/JANUS-FULL-ORGANISM-AUDIT-2026-12-09.json'
+          raw=audit_path.read_bytes()
+          audit=json.loads(raw)
+          assert audit['schema']=='janus.organism.audit.v1'
+          assert audit['scope']['nonpublic_details_excluded']
+          inventory_dir=audit_path.with_suffix('')
+          inventories=[json.loads(p.read_bytes()) for p in sorted(inventory_dir.glob('*.json'))]
+          assert len(inventories)==6
+          report,groups,_,rows=native.build(root,root/native.OUT,workers=4,max_new=8)
+          pairs=defaultdict(list)
+          for repo,path,payload in groups:
+              for edge in json.loads(payload)['edges']:
+                  src=rows[edge['sourceId']];dst=rows[edge['targetId']]
+                  if src['repository']==dst['repository']:continue
+                  pairs[(src['repository'],dst['repository'])].append({
+                      'source':src['sourceUrl'],'target':dst['sourceUrl'],
+                      'source_blob':edge['sourceGitBlobSha'],
+                      'source_sha256':edge['sourceSha256'],
+                      'target_commit':edge['targetSnapshotCommit'],
+                      'json_pointer':edge['jsonPointer'],
+                      'relation_class':edge['relationClass'],
+                      'runtime_status':'UNKNOWN_REQUIRES_TYPED_INTERFACE_AND_LIVE_RECEIPT'})
+          admitted=set(native.EXPECTED_REPOS)
+          candidates=[{'from':a,'to':b,'evidence_count':len(e),'evidence':e,'activation':'REVIEW_ONLY'} for (a,b),e in sorted(pairs.items())]
+          out={
+              'schema':'janus.hrain.organism_audit.connectome.v1',
+              'audit_commit':'e277f1cef1390404fa5fd15550f7ddc4aed02e97',
+              'audit_sha256':hashlib.sha256(raw).hexdigest(),
+              'native_graph':report,'cross_repo_reference_pairs':candidates,
+              'inventories':[{'repository':i['repository'],'tree_sha':i['tree_sha'],'source_file_count':i['source_file_count'],'workflow_count':i['workflow_count']} for i in inventories],
+              'outside_native_catalog':[r['repo'] for r in audit['repositories'] if r['repo'] not in admitted],
+              'runtime_edges_verified':0,'agent_authority_delta':0,'production_mutation':False,
+              'gs_delta':None,'status':'DOCUMENTARY_CONNECTOME_ONLY'}
+          dest=root/'runtime/organism-audit';dest.mkdir(parents=True,exist_ok=True)
+          (dest/'CONNECTOME.json').write_bytes(native.encoded(out))
+          print('HRAIN_ORGANISM_CONNECTOME',json.dumps({'cross_repo_pairs':len(candidates),'cross_repo_references':sum(len(e) for e in pairs.values()),'catalog_repos':len(admitted),'runtime_edges_verified':0,'status':out['status']}))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hrain-organism-audit-connectome
+          path: runtime/organism-audit/CONNECTOME.json
+          if-no-files-found: error
+          retention-days: 30
