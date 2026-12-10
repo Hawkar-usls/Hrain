@@ -39,6 +39,6 @@
     "MIRROR != INDEPENDENT_REPLICATION"
   ],
   "schema": "janus.hrain.fundamentum_key_research.v1",
-  "source_commit": "fc3ce38e44afaca5968193a52ad318a0a018ccbe",
+  "source_commit": "fb26583fcedbcee1c9424c8d626726c2319d8087",
   "source_repository": "Hawkar-usls/Janus-Fundamentum"
 }
