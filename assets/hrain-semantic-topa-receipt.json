@@ -1,12 +1,12 @@
 {
-  "documents": 73,
-  "edge_stream_sha256": "6558d1ace9686ec15b84ea121465b7f736264cbad7f571141db0d01a434935a4",
+  "documents": 137,
+  "edge_stream_sha256": "9117e4c79468e25f716d8df34b116c681819797636e4e6a5f3a1d4c35b91ebf3",
   "edge_types": {
-    "MENTIONS": 394,
-    "SEMANTIC_SIMILARITY": 11,
-    "SHARED_ENTITY": 1580
+    "MENTIONS": 640,
+    "SEMANTIC_SIMILARITY": 414,
+    "SHARED_ENTITY": 3784
   },
-  "edges": 1985,
+  "edges": 4838,
   "laws": [
     "GRAPH_EDGE_IS_NOT_CAUSATION",
     "SEMANTIC_SIMILARITY_IS_NOT_MECHANISM",
@@ -14,10 +14,10 @@
     "REPEATED_SAME_SOURCE_IS_NOT_INDEPENDENT_WITNESS",
     "NO_FIXED_HYPOTHESIS_CENTER"
   ],
-  "node_stream_sha256": "e3943047585c89f43540c4df761c0d152768ebabaf0f31d12f341020e6474a5d",
-  "nodes": 392,
+  "node_stream_sha256": "4fb63038a5157e2bc4b5b31da79da73b67c7d6e7858e7287d790724a0e60fe8a",
+  "nodes": 584,
   "promotion_rule": "EDGE_STRENGTH_MAY_RISE_ONLY_WITH_EXPLICIT_SOURCE_RELATION_OR_INDEPENDENT_EVIDENCE__NEVER_FROM_DENSITY_ALONE",
   "schema": "hawkar.topa.spider.receipt.v2",
   "status": "PASS",
-  "weak_or_speculative_edges": 1985
+  "weak_or_speculative_edges": 4838
 }
