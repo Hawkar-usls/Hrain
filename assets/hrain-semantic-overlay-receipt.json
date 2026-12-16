@@ -1,20 +1,21 @@
 {
-  "acceptedSemanticEdges": 55,
-  "candidateSemanticEdges": 55,
+  "acceptedSemanticEdges": 63,
+  "candidateSemanticEdges": 72,
   "claimPromotionPerformed": false,
   "maxSemanticDegree": 8,
   "maximumObservedSemanticDegree": 8,
-  "overlayHash": "2d2dc0fcf004b15e55b3cd4374f8c170d1382945c3284061048ea8d72e0aefdc",
-  "receiptHash": "a3a480858ef5ed5f2ccde7e2f878a7b2864e313486e1078e1c21f07b366b37d2",
+  "overlayHash": "3a9256d1f9aa57923390fb6fea90c19df7632570a00321840e4c68c080e319ba",
+  "receiptHash": "af0cc935425e3ec2145470b756ab87e1ebbe2267f7b17b20e175c6e391305b72",
   "registryMutationPerformed": false,
   "rejected": {
-    "below_similarity_threshold": 23,
-    "same_normalized_label": 1084
+    "below_similarity_threshold": 20,
+    "degree_cap": 9,
+    "same_normalized_label": 888
   },
   "schema": "janus.hrain.topa_semantic_overlay_receipt.v1",
-  "sourceCommit": "e7ab2d14175d86cef6eeb0bfa853eb7634e994bc",
-  "sourceProjectionSha256": "3e8ac0f004d33b0c0acbd46fc5ac7cbd37c39140553340191267c9849a63d786",
+  "sourceCommit": "a6359b37d08c849e4db5d3449e2cfa9ef4565357",
+  "sourceProjectionSha256": "85800e988671f6bd2fb265c251769c4521a886247dbb3299f2dcae44161c7cec",
   "status": "PASS",
   "topaHeadSha": "e9d5c5e03d1901a2541efe232197888841762681",
-  "topaReceiptHash": "e295ced5b8fd3bce42c48e4c6175e53eff0f2e024d7c6123255634a869e6ca10"
+  "topaReceiptHash": "bb405f6f83aa84acf2993534f8d55cb4b22a65f458e9b329374908622f3fcaf0"
 }
