@@ -1,10 +1,10 @@
 {
-  "acknowledged_at": "2026-12-18T07:14:30.289127Z",
-  "batch_id": "ddfb97260f9d10e5b948",
-  "last_sequence": 127,
+  "acknowledged_at": "2026-12-18T09:55:52.171982Z",
+  "batch_id": "7375bfc6787952924c7f",
+  "last_sequence": 128,
   "schema": "janus.beetle.inbox_ack.v1",
   "scientific_authority_delta": 0,
-  "sha256": "d4c07f8fab448713cb472136e25f208a1f1067821282737d64bb5a6d8bbb42d5",
+  "sha256": "4aecf4ba22b4fa194b86970ff50669c696e92b462bed02984b85e21ca82dd386",
   "status": "INBOX_DURABLE_UNVERIFIED__NOT_RUNTIME_CONSUMPTION",
   "target_repository": "Hawkar-usls/Hrain"
 }
