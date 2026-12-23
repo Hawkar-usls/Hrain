@@ -18,7 +18,7 @@
   "mirror_grants_authority": false,
   "read_only_mirror": true,
   "schema": "janus.hrain.neural_link_memory_provenance.v1",
-  "source_commit": "e6a86443a94fb012e3d8e080dc559f0a9dd7d8c1",
+  "source_commit": "20cd7bcc2cf42e6ba375c37fb00a1c8f0b900322",
   "source_path": "data/JANUS-NEURAL-LINK/",
   "source_repository": "Hawkar-usls/janus-meta-registry",
   "status": "VERIFIED_READ_ONLY_MIRROR",
