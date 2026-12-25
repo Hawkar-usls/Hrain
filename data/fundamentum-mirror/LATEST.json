@@ -3,7 +3,7 @@
   "entry_count": 1423,
   "full_index_sha256": "30bb1383b5ed52b07d8fb573e3270b989aeedb226b7caad55e31d9c0483023b0",
   "janus_access": "READ_DERIVE_CANDIDATES_ONLY",
-  "key_research_sha256": "785532e2b6818de1206d3297ac5b7a71f1eb487c30e02663a46eb33c82d6c5dc",
+  "key_research_sha256": "c07b1630672b0fa52801ac840200a051b87152beb3db5f08042bcce2a86f7bcc",
   "schema": "janus.hrain.fundamentum_memory_pointer.v1",
   "source_commit": "bd9727c6fcf2465a657d7325b5ef1f69b4dcd807",
   "source_mutation": false,
