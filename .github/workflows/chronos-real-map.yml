@@ -57,6 +57,25 @@ jobs:
               page.click('#next3')
               assert page.input_value('#epoch3')=='9'
               print('R3_FRAMES_PASS 10 observations 60 links')
+              assert page.locator('#cursor31').get_attribute("max")=="2703"
+              for name,total in [('signal',506),('local',2198),('win',329),('loss',177),('all',2704)]:
+                  page.select_option('#filter31',name)
+                  assert int(page.get_attribute('#cursor31','max'))==total-1
+                  page.click('#after31')
+                  assert page.input_value('#cursor31')=='1'
+                  page.click('#before31')
+                  assert page.input_value('#cursor31')=='0'
+                  assert page.locator('#trust31 article.chosen').count()==1
+                  assert 'NaN' not in page.inner_text('#trust31')
+              page.locator('#cursor31').press('End')
+              assert '2704 / 2704' in page.inner_text('#stamp31')
+              page.select_option('#filter31','win')
+              assert 'уменьшил' in page.inner_text('#decision31')
+              page.select_option('#filter31','loss')
+              assert 'увеличил' in page.inner_text('#decision31')
+              assert page.locator('#methods31 tr').count()==4
+              print('TRUST_R31_PASS 2704 decisions, 506 switches')
+              page.evaluate('window.scrollTo(0,0)')
               page.screenshot(path='chronos.png',full_page=True)
               for item in page.locator('#menu button').all():
                   item.click()
