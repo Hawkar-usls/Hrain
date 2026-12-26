@@ -9,13 +9,14 @@ URLS=[
  "https://hawkar-usls.github.io/iNaiHR/janus.html",
 ]
 NEEDLE="COSMOS-ALI-V2-LATTICE-TOF-PROTOCOL-2026-10-18"
-def audit_published(page,url,counts):
+def audit_published(manifests,url,counts):
  import hashlib,json,sys
  from pathlib import Path
  root=Path(__file__).resolve().parents[1]
  sys.path.insert(0,str(root/"tools"))
  import janus_full_json_relations as rel
- response=page.request.get(url.rsplit("/",1)[0]+"/assets/janus-json-relations/manifest.json")
+ assert manifests,(url,"PINNED_RELATION_RESPONSE_MISSING")
+ response=manifests[-1]
  assert response.ok
  raw=response.body()
  if counts[-1]:
@@ -47,6 +48,11 @@ def run():
   browser=p.chromium.launch(headless=True)
   for url in URLS:
    page=browser.new_page(viewport={"width":1440,"height":900})
+   manifests=[]
+   def capture(response):
+    if re.fullmatch(r"https://raw\.githubusercontent\.com/Hawkar-usls/Hrain/[a-f0-9]{40}/assets/janus-json-relations/manifest\.json",response.url):
+     manifests.append(response)
+   page.on("response",capture)
    errors=[];page.on("pageerror",lambda err:errors.append(str(err)))
    page.goto(url,wait_until="domcontentloaded",timeout=45000)
    page.wait_for_selector(".janus-native-atlas-launch",timeout=30000)
@@ -75,8 +81,8 @@ def run():
    assert edges>=5878,(url,edges)
    assert pending==0,(url,pending)
    counts=(total,checked,edges,held,truncated)
-   if counts==(43578,43571,9898,3,2) or (truncated==0 and held==3 and checked>=43572):
-    audit_published(page,url,counts)
+   if counts in ((43578,43571,9898,3,2),(43578,43572,9898,3,0)) or (total==43578 and checked==43572 and held==3 and truncated==0):
+    audit_published(manifests,url,counts)
    else:
     assert truncated==0 and held<=2,(url,"UNRECOGNIZED_INCOMPLETE_PUBLIC_SNAPSHOT",counts)
    assert "/sources/prior_v1/url" in text,(url,text[:1500])
