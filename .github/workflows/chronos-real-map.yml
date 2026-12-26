@@ -1,7 +1,7 @@
 name: CHRONOS real map browser check
 on:
   pull_request:
-    paths: ['chronos-inversions.html', 'chronos-r32.html', 'chronos.html', '.github/workflows/chronos-real-map.yml']
+    paths: ['chronos-clock.html', 'chronos-inversions.html', 'chronos-r32.html', 'chronos.html', '.github/workflows/chronos-real-map.yml']
 permissions:
   contents: read
 jobs:
@@ -113,12 +113,30 @@ jobs:
               assert not errors,errors
               page.screenshot(path='inversions.png',full_page=True)
               print('INV_BROWSER_PASS')
+              page.click('a[href="./chronos-clock.html"]')
+              page.wait_for_selector('#lanes button')
+              assert page.locator('#lanes button').count()==6
+              assert page.locator('#pairs option').count()==15
+              assert '417' in page.inner_text('#stamp') and '165' in page.inner_text('#stamp')
+              assert page.locator('#bar').evaluate('e=>e.value')==0
+              page.click('[data-key="chronos_gravity_r32"]')
+              assert 'Недостаточно' in page.inner_text('#chart')
+              page.click('[data-key="peer_lessons"]')
+              assert page.locator('#chart i').count()==2
+              assert '33' in page.inner_text('#detail')
+              page.screenshot(path='chronos-clock.png',full_page=True)
+              page.set_viewport_size({'width':375,'height':812})
+              assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+              assert not errors,errors
+              print('R34_CLOCK_BROWSER_PASS')
               browser.close()
           PY
       - uses: actions/upload-artifact@v4
         with:
           name: hrain-chronos
           path: |
+            chronos-clock.html
+            chronos-clock.png
             chronos.html
             chronos.png
             chronos-inversions.html

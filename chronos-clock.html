@@ -1,0 +1,37 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ритм Януса · HRaiN</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;padding:28px 5%;background:#091421;color:#ebf4ff;font:16px/1.5 system-ui;font-variant-numeric:tabular-nums}a{color:#83e8d4}h1{font-size:clamp(33px,6vw,60px);letter-spacing:-.04em;line-height:1.08;margin:30px 0 14px}h2{font-size:21px;margin:0 0 14px}p,small{color:#aec2d6}nav,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}nav{font-size:14px}section{background:#102336;border:1px solid #254157;border-radius:18px;padding:clamp(15px,3vw,30px);margin:20px 0}.gold{color:#ffd084}.mint{color:#78e4cc}button,select{color:inherit;background:#173249;border:1px solid #40657d;padding:9px 14px;border-radius:9px;font:inherit;cursor:pointer;max-width:100%}button[aria-pressed=true]{background:#87e4d0;color:#09232c}#lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:9px}#lanes button{text-align:left}b{display:block;font-size:26px}label{display:block;color:#bcd0e4;margin:13px 0 5px}progress{width:100%;height:14px;accent-color:#73dec2}#chart>div{height:16px;margin:6px 0;border-radius:8px;background:#233b51}i{display:block;background:#ffce85;border-radius:8px;height:100%}#chart div:last-child i{background:#73dec2}input{max-width:100%}#decision{overflow-wrap:anywhere}
+</style><nav><a href="./chronos-inversions.html">← Карта инверсий</a><span>HRaiN　/　CHRONOS R3.4</span></nav>
+<h1>Ритм Януса</h1><p>Сколько времени проходит от постановки задачи до её завершения? Сравниваем прогноз BE_MY_BABY и прогноз с учётом изменений ритма.</p>
+<section><div class="row"><h2>Порядок запуска</h2><span id="flag" class="gold"></span></div><div id="decision"></div><label for="pairs">Сравнение двух направлений</label><select id="pairs"></select><progress id="bar" max="12" value="0"></progress><small id="count"></small>
+<p>Нужны 12 пар с разными прогнозами порядка, минимум 10 побед и выигрыш от 5% по длительности выбранных задач. Обе половины окна должны показать выигрыш. Разрешён один обмен соседей с равным приоритетом и одинаковым долгом ожидания.</p>
+<details><summary>Открыть квитанцию рабочего цикла</summary><p>Выберите pulse-v23.json из артефакта ESSENCE. Файл читается локально. Проверяется структура, подлинность не подтверждается. Просмотр не управляет очередью.</p><input type=file id="receipt" accept=".json"> <button id="reset">К снимку</button><p role=status id="status"></p></details></section>
+<section><div class="row"><h2>История запусков</h2><a href="https://github.com/Hawkar-usls/Janus-Demiurge/actions/runs/51950635917">Аудит GitHub Actions ↗</a></div>
+<p id="stamp"></p><div id="lanes"></div><p id="detail"></p><div id="chart"></div>
+<small>Средняя абсолютная ошибка прогноза в секундах. Меньше — точнее. Историческая проверка не даёт права менять очередь.</small></section>
+<script>
+const snapshot={"cutoff":"2026-12-26T12:55:55.304265+00:00","parent":{"run_id":"51949207945"},"summary":{"memory_cortex_intake":{"n":99,"success":99,"live":1,"scored":60,"mae":[28.016666666666666,28.45],"median":199},"missing_module_discovery":{"n":100,"success":100,"live":0,"scored":61,"mae":[10.71311475409836,12.98360655737705],"median":71.5},"self_module_proposals":{"n":41,"success":41,"live":0,"scored":2,"mae":[9,9],"median":24},"fresh_dated_training_source":{"n":96,"success":48,"live":0,"scored":9,"mae":[7.222222222222222,7.333333333333333],"median":29},"chronos_gravity_r32":{"n":1,"success":1,"live":1,"scored":0,"mae":null,"median":71},"peer_lessons":{"n":80,"success":80,"live":0,"scored":33,"mae":[12.090909090909092,11.424242424242424],"median":15.5}},"gates":{}}, names={memory_cortex_intake:"Память CORTEX",missing_module_discovery:"Поиск модулей",self_module_proposals:"Предложения модулей",fresh_dated_training_source:"Источники обучения",chronos_gravity_r32:"Часы CHRONOS",peer_lessons:"Уроки соседей"},keys=Object.keys(names),el=id=>document.getElementById(id),fmt=n=>n.toLocaleString('ru',{maximumFractionDigits:2});
+let gates={};const ids=keys.slice().sort();
+for(const [i,k] of ids.entries())for(const other of ids.slice(i+1))el("pairs").add(new Option(names[k]+" / "+names[other],k+"/"+other));
+function pair(){const [n,v]=gates[el("pairs").value]||[0,"HOLD_SUPPORT"];el("bar").value=n;el("count").textContent=n+" / 12 · "+v}
+el("pairs").onchange=pair;
+function render(g,change,caption){gates=g;el("flag").textContent=change?"Обмен в квитанции":"Без обмена R3.4";el("decision").textContent=caption;el("pairs").value=change||Object.keys(g).sort((a,b)=>g[b][0]-g[a][0])[0]||el("pairs").options[0].value;pair()}
+function reset(){el("receipt").value="";el("status").textContent="";render(snapshot.gates,null,"Исходный снимок до активации R3.4 · цикл "+snapshot.parent.run_id+". Допуск по истории R3.3 закрыт.")}
+el("reset").onclick=reset;reset();
+el("receipt").onchange=async e=>{try{
+ const f=e.target.files[0];if(!f||f.size>2097152)throw Error();
+ const r=JSON.parse(await f.text()),q=r.live_queue,z=q.chronos;
+ if(r.target!=="Hawkar-usls/Janus-Demiurge"||r.schema!=="janus.essence.continuous_pulse/2.3"||q.mode!=="LIVE"||z.schema!=="chronos.queue.r34"||JSON.stringify(z.order)!==JSON.stringify(q.order)||!q.order.every(k=>keys.includes(k))||Object.keys(z.pairs).length!==15)throw Error();
+ for(const opt of el("pairs").options){const [n,v]=z.pairs[opt.value];if(!Number.isInteger(n)||n<0||n>12||typeof v!=="string"||!(/^(PASS|HOLD_[A-Z]+)$/).test(v))throw Error()}
+ if(z.applied&&z.pairs[z.applied][1]!=="PASS")throw Error();
+ render(z.pairs,z.applied,"Цикл "+r.shadow_queue.pulse_id+" · "+(q.order.map(k=>names[k]).join(" → ")||"нет готовых задач"));el("status").textContent="Локальная квитанция. История ниже остаётся архивной."
+}catch{reset();el("status").textContent="Не удалось прочитать квитанцию ESSENCE R3.4."}};
+const total=k=>Object.values(snapshot.summary).reduce((a,v)=>a+v[k],0);
+el("stamp").textContent=new Date(snapshot.cutoff).toLocaleString("ru",{timeZone:"Europe/Kyiv"})+" по Киеву · "+total("n")+" запусков · "+total("scored")+" сравнений";
+function show(k){const x=snapshot.summary[k];for(const b of el("lanes").children)b.setAttribute("aria-pressed",b.dataset.key===k);
+el("detail").textContent=names[k]+" · успешно "+x.success+" из "+x.n+" · сравнений "+x.scored+" · в памяти исходного цикла "+x.live+" из 39";
+let chart=el("chart");chart.replaceChildren();if(!x.mae){chart.textContent="Недостаточно истории для сравнения";return}
+x.mae.forEach((v,i)=>{let l=document.createElement("span"),d=document.createElement("div"),bar=document.createElement("i");l.textContent=(i?"CHRONOS":"BE_MY_BABY")+" · "+fmt(v)+" с";bar.style.width=(v/Math.max(...x.mae,.001)*100)+"%";d.append(bar);chart.append(l,d)})}
+for(const k of keys){const b=document.createElement("button");b.textContent=names[k];b.dataset.key=k;b.onclick=()=>show(k);el("lanes").append(b)}show(keys[0])
+</script></html>
