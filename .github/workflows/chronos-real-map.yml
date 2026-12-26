@@ -1,0 +1,62 @@
+name: CHRONOS real map browser check
+on:
+  pull_request:
+    paths: ['chronos.html', '.github/workflows/chronos-real-map.yml']
+permissions:
+  contents: read
+jobs:
+  map:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python -m pip install playwright
+          python -m playwright install chromium
+      - name: Check actual map and identify current atlas coverage gaps
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          from tools.janus_full_json_relations import read_catalog, cache_load
+          root=Path.cwd()
+          m,sha,rows=read_catalog(root)
+          cache=cache_load(root/'assets/janus-json-relations',{r['repository'] for r in rows.values()})
+          for key,value in cache.items():
+              if value['status'] in ('HOLD','VERIFIED_TRUNCATED') and key in rows:
+                  print('CATALOG',value['status'],rows[key]['sourceUrl'])
+          with sync_playwright() as p:
+              browser=p.chromium.launch()
+              page=browser.new_page(viewport={'width':1150,'height':960})
+              errors=[]
+              page.on("pageerror",lambda e:errors.append(str(e)))
+              page.goto((root/'chronos.html').as_uri())
+              assert page.locator('#menu button').count()==5 and page.locator('#scores tr').count()==3
+              for sat in ['G02','G03','G04']:
+                  page.select_option('#sat',sat)
+                  page.locator('#time').press('Home')
+                  assert '1 июля · 00:00' in page.inner_text('#stamp')
+                  page.click('#next')
+                  assert '00:15' in page.inner_text('#stamp')
+                  page.locator('#time').press('End')
+                  assert '2 июля · 23:45' in page.inner_text('#stamp')
+                  assert 'NaN' not in page.inner_text('body')
+                  assert page.locator('#orbit polyline').count()==2
+              page.screenshot(path='chronos.png',full_page=True)
+              for item in page.locator('#menu button').all():
+                  item.click()
+                  before=page.inner_text('#rate')
+                  page.click('#back')
+                  assert before!=page.inner_text('#rate')
+              assert not errors,errors
+              print('CHRONOS_MAP_PASS')
+              browser.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hrain-chronos
+          path: |
+            chronos.html
+            chronos.png
