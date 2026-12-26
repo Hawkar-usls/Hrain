@@ -1,7 +1,7 @@
 name: CHRONOS real map browser check
 on:
   pull_request:
-    paths: ['chronos.html', '.github/workflows/chronos-real-map.yml']
+    paths: ['chronos-r32.html', 'chronos.html', '.github/workflows/chronos-real-map.yml']
 permissions:
   contents: read
 jobs:
@@ -84,6 +84,24 @@ jobs:
                   assert before!=page.inner_text('#rate')
               assert not errors,errors
               print('CHRONOS_MAP_PASS')
+              page.click('a[href="./chronos-r32.html"]')
+              page.wait_for_selector('#peers tr')
+              for i in range(10):
+                  page.select_option('#frame',str(i))
+                  assert page.locator('#peers tr').count()==6
+                  assert page.locator('#graph line').count()==6
+                  assert "NaN" not in page.inner_text("body")
+              for key,count in [('own',1318),('peer',4324),('win',2882),('loss',1442),('all',5642)]:
+                  page.select_option('#filter',key)
+                  assert int(page.get_attribute('#cursor','max'))==count-1
+                  page.click('#next')
+                  assert page.input_value('#cursor')=='1'
+                  page.click('#prev')
+              page.select_option('#frame','0')
+              page.evaluate('window.scrollTo(0,0)')
+              page.screenshot(path='chronos-r32.png',full_page=True)
+              assert not errors,errors
+              print("HR32_PASS 5642 decisions and 60 scored links")
               browser.close()
           PY
       - uses: actions/upload-artifact@v4
@@ -92,3 +110,5 @@ jobs:
           path: |
             chronos.html
             chronos.png
+            chronos-r32.html
+            chronos-r32.png
