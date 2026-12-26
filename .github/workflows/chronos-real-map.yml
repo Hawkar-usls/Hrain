@@ -44,6 +44,19 @@ jobs:
                   assert '2 июля · 23:45' in page.inner_text('#stamp')
                   assert 'NaN' not in page.inner_text('body')
                   assert page.locator('#orbit polyline').count()==2
+              assert page.locator('#epoch3 option').count()==10
+              for k in range(10):
+                  page.select_option('#epoch3',str(k))
+                  assert page.locator('#graph3 line').count()==6
+                  assert page.locator('#edges3 tr').count()==6
+                  assert page.locator('#scores3 tr').count()==6
+                  assert 'NaN' not in page.inner_text('#network')
+                  assert '5439' in page.inner_text('#count3')
+              page.click('#prev3')
+              assert page.input_value('#epoch3')=='8'
+              page.click('#next3')
+              assert page.input_value('#epoch3')=='9'
+              print('R3_FRAMES_PASS 10 observations 60 links')
               page.screenshot(path='chronos.png',full_page=True)
               for item in page.locator('#menu button').all():
                   item.click()
