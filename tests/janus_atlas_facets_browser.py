@@ -20,6 +20,8 @@ def main():
         with sync_playwright() as p:
             browser=p.chromium.launch(headless=True)
             page=browser.new_page(viewport={"width":1440,"height":900})
+            from hrain_public_heads import public_heads
+            public_heads(page)
             errors=[];writes=[]
             page.on("pageerror",lambda e:errors.append(str(e)))
             page.on("request",lambda r:writes.append((r.method,r.url))

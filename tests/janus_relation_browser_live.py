@@ -48,6 +48,8 @@ def run():
   browser=p.chromium.launch(headless=True)
   for url in URLS:
    page=browser.new_page(viewport={"width":1440,"height":900})
+   from hrain_public_heads import public_heads
+   public_heads(page)
    manifests=[]
    def capture(response):
     if re.fullmatch(r"https://raw\.githubusercontent\.com/Hawkar-usls/Hrain/[a-f0-9]{40}/assets/janus-json-relations/manifest\.json",response.url):
