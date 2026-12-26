@@ -63,6 +63,11 @@ def run():
             page.evaluate("App.createNode()")
             assert page.evaluate("App.globalNodes.length")==before+1
             assert page.evaluate("!!sessionStorage.getItem('janus_hrain_v77_local_draft_v1')")
+            # The create gesture schedules openRename after render. Finish it
+            # through the real control before switching to the read-only graph.
+            page.locator("#rename-modal").wait_for(state="visible")
+            page.locator("#btn-confirm").click()
+            page.locator("#rename-modal").wait_for(state="hidden")
             # Original live backend commands must be gated despite UI affordances.
             page.evaluate("Nerve.synthNode()")
             assert not request_writes,request_writes
@@ -88,9 +93,7 @@ def run():
             assert not request_writes,request_writes
             # Prove the v77 D3 renderer accepts a TRUE SHA-indexed Cosmos edge,
             # not only a hand-written graph fixture.
-            # The original v77 create-node gesture opens a modal; close it
-            # before invoking the separate Atlas navigation control.
-            page.evaluate("document.getElementById('rename-modal').style.display='none'")
+            assert page.locator("#rename-modal").is_hidden()
             page.locator(".janus-native-atlas-launch").click()
             page.wait_for_function("!document.querySelector('#janus-atlas-drawer').hidden",timeout=10000)
             page.wait_for_function("document.querySelector('#janus-atlas-repo').options.length>=15",timeout=30000)
