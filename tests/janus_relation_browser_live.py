@@ -18,7 +18,7 @@ def audit_published(page,url,counts):
  response=page.request.get(url.rsplit("/",1)[0]+"/assets/janus-json-relations/manifest.json")
  assert response.ok
  raw=response.body()
- assert hashlib.sha1(b"blob %d\\0"%len(raw)+raw).hexdigest()=="f3e915015a5b19c02a020e2a1cc1a23be57878c",url
+ assert hashlib.sha1(b"blob %d\0"%len(raw)+raw).hexdigest()=="f3e915015a5b19c02a020e2a1cc1a23be57878c",url
  m=json.loads(raw)
  assert not m["complete"] and counts==tuple(m[k] for k in (
   "sourceCatalogJsonCount","scannedVerifiedFiles","directEdges","heldFiles","truncatedFiles"))
@@ -38,7 +38,7 @@ def audit_published(page,url,counts):
    assert result["status"]=="VERIFIED"
   else:
    assert result["status"]=="HOLD" and "refs" not in result
-   assert result["reason"].startswith(("Extra data","Invalid \\\\escape","Expecting value"))
+   assert result["reason"].startswith(("Extra data","Invalid \\escape","Expecting value"))
  print("PUBLIC_PARTIAL_NOT_COMPLETE",url,counts,flush=True)
 
 def run():
