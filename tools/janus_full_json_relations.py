@@ -165,7 +165,11 @@ def scan(row):
             ensure(isinstance(doc,dict),"DERIVED_JSON_ROOT_HOLD")
             return {"status":"VERIFIED_DERIVED_EXCLUDED","blob":row["gitBlobSha"],
                     "sha256":sha(body),"refs":[],"exclusion":"SELF_GENERATED_NOT_PRIMARY_SOURCE"}
-        refs,trunc=extract_references(doc,max_nodes=2_000_000 if source_cap(row)>SIZE_CAP else NODE_CAP)
+        # Retry only byte-verified documents that hit the node budget.
+        # Depth, source size, field and reference ceilings remain enforced.
+        refs,trunc=extract_references(doc)
+        if trunc:
+            refs,trunc=extract_references(doc,max_nodes=2_000_000)
         return {"status":"VERIFIED_TRUNCATED" if trunc else "VERIFIED","blob":row["gitBlobSha"],
                 "sha256":sha(body),"refs":refs}
     except Exception as e:
