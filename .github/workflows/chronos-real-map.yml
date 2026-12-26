@@ -1,0 +1,127 @@
+name: CHRONOS real map browser check
+on:
+  pull_request:
+    paths: ['chronos-inversions.html', 'chronos-r32.html', 'chronos.html', '.github/workflows/chronos-real-map.yml']
+permissions:
+  contents: read
+jobs:
+  map:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python -m pip install playwright
+          python -m playwright install chromium
+      - name: Check actual map and identify current atlas coverage gaps
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          from tools.janus_full_json_relations import read_catalog, cache_load
+          root=Path.cwd()
+          m,sha,rows=read_catalog(root)
+          cache=cache_load(root/'assets/janus-json-relations',{r['repository'] for r in rows.values()})
+          for key,value in cache.items():
+              if value['status'] in ('HOLD','VERIFIED_TRUNCATED') and key in rows:
+                  print('CATALOG',value['status'],rows[key]['sourceUrl'])
+          with sync_playwright() as p:
+              browser=p.chromium.launch()
+              page=browser.new_page(viewport={'width':1150,'height':960})
+              errors=[]
+              page.on("pageerror",lambda e:errors.append(str(e)))
+              page.goto((root/'chronos.html').as_uri())
+              assert page.locator('#menu button').count()==5 and page.locator('#scores tr').count()==3
+              for sat in ['G02','G03','G04']:
+                  page.select_option('#sat',sat)
+                  page.locator('#time').press('Home')
+                  assert '1 июля · 00:00' in page.inner_text('#stamp')
+                  page.click('#next')
+                  assert '00:15' in page.inner_text('#stamp')
+                  page.locator('#time').press('End')
+                  assert '2 июля · 23:45' in page.inner_text('#stamp')
+                  assert 'NaN' not in page.inner_text('body')
+                  assert page.locator('#orbit polyline').count()==2
+              assert page.locator('#epoch3 option').count()==10
+              for k in range(10):
+                  page.select_option('#epoch3',str(k))
+                  assert page.locator('#graph3 line').count()==6
+                  assert page.locator('#edges3 tr').count()==6
+                  assert page.locator('#scores3 tr').count()==6
+                  assert 'NaN' not in page.inner_text('#network')
+                  assert '5439' in page.inner_text('#count3')
+              page.click('#prev3')
+              assert page.input_value('#epoch3')=='8'
+              page.click('#next3')
+              assert page.input_value('#epoch3')=='9'
+              print('R3_FRAMES_PASS 10 observations 60 links')
+              assert page.locator('#cursor31').get_attribute("max")=="2703"
+              for name,total in [('signal',506),('local',2198),('win',329),('loss',177),('all',2704)]:
+                  page.select_option('#filter31',name)
+                  assert int(page.get_attribute('#cursor31','max'))==total-1
+                  page.click('#after31')
+                  assert page.input_value('#cursor31')=='1'
+                  page.click('#before31')
+                  assert page.input_value('#cursor31')=='0'
+                  assert page.locator('#trust31 article.chosen').count()==1
+                  assert 'NaN' not in page.inner_text('#trust31')
+              page.locator('#cursor31').press('End')
+              assert '2704 / 2704' in page.inner_text('#stamp31')
+              page.select_option('#filter31','win')
+              assert 'уменьшил' in page.inner_text('#decision31')
+              page.select_option('#filter31','loss')
+              assert 'увеличил' in page.inner_text('#decision31')
+              assert page.locator('#methods31 tr').count()==4
+              print('TRUST_R31_PASS 2704 decisions, 506 switches')
+              page.evaluate('window.scrollTo(0,0)')
+              page.screenshot(path='chronos.png',full_page=True)
+              for item in page.locator('#menu button').all():
+                  item.click()
+                  before=page.inner_text('#rate')
+                  page.click('#back')
+                  assert before!=page.inner_text('#rate')
+              assert not errors,errors
+              print('CHRONOS_MAP_PASS')
+              page.click('a[href="./chronos-r32.html"]')
+              page.wait_for_selector('#peers tr')
+              for i in range(10):
+                  page.select_option('#frame',str(i))
+                  assert page.locator('#peers tr').count()==6
+                  assert page.locator('#graph line').count()==6
+                  assert "NaN" not in page.inner_text("body")
+              for key,count in [('own',1318),('peer',4324),('win',2882),('loss',1442),('all',5642)]:
+                  page.select_option('#filter',key)
+                  assert int(page.get_attribute('#cursor','max'))==count-1
+                  page.click('#next')
+                  assert page.input_value('#cursor')=='1'
+                  page.click('#prev')
+              page.select_option('#frame','0')
+              page.evaluate('window.scrollTo(0,0)')
+              page.screenshot(path='chronos-r32.png',full_page=True)
+              assert not errors,errors
+              print("HR32_PASS 5642 decisions and 60 scored links")
+              page.click('a[href="./chronos-inversions.html"]')
+              page.wait_for_selector('#body tr')
+              assert page.locator('#body tr').count()==4
+              assert page.locator('#sat option').count()==31
+              page.locator('#t').press('Home')
+              assert 'Недостаточно' in page.inner_text('#count')
+              page.locator('#t').press('End')
+              assert 'Смена' in page.inner_text('#count')
+              assert not errors,errors
+              page.screenshot(path='inversions.png',full_page=True)
+              print('INV_BROWSER_PASS')
+              browser.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hrain-chronos
+          path: |
+            chronos.html
+            chronos.png
+            chronos-inversions.html
+            inversions.png
+            chronos-r32.html
+            chronos-r32.png

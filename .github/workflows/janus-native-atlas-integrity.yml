@@ -84,6 +84,13 @@ jobs:
         env:
           JANUS_ORGANISM: Hrain
         run: python tests/janus_relation_browser_smoke.py
+      - name: Read public commit responses once for shared-runner API rate limits
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for index in atlas relations; do
+            gh api "repos/Hawkar-usls/Hrain/commits?path=assets/janus-json-$index/manifest.json&per_page=1" > "$RUNNER_TEMP/hrain-$index.json"
+          done
       - name: Verify PUBLISHED complete-index graph on both native sites
         run: python tests/janus_relation_browser_live.py
       - name: Verify loopback-only bridge blocks server mutations and preserves 9,737 edges

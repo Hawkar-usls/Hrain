@@ -32,11 +32,11 @@ NODE_CAP = 100_000
 DEPTH_CAP = 24
 REF_CAP = 1000
 # Each daily EYE index gets a NEW immutable commit+blob. Enforce one exact
-# repository/path, SHA-pinned URL, 16 MB byte limit and the original SHA1/SHA256
+# repository/path, SHA-pinned URL, 32 MB byte limit and the original SHA1/SHA256
 # checks rather than permanently whitelisting yesterday's Git blob.
 OVERSIZE_EYE_REPO = "Hawkar-usls/janus-meta-registry"
 OVERSIZE_EYE_PATH = "EYE/generated/EYE-REGISTRY-INDEX.json"
-OVERSIZE_CAP = 16_000_000
+OVERSIZE_CAP = 32_000_000
 def source_cap(row):
     commit=row.get("sourceCommit","")
     blob=row.get("gitBlobSha","")
@@ -46,6 +46,7 @@ def source_cap(row):
            isinstance(blob,str) and SHA40.fullmatch(blob) and
            isinstance(row.get("sizeBytes"),int) and
            0<row["sizeBytes"]<=OVERSIZE_CAP and
+           (row["sizeBytes"]<=16_000_000 or re.fullmatch("[a-f0-9]{64}",row.get("sourceSha256") or "")) and
            row.get("sourceUrl")=="https://github.com/"+OVERSIZE_EYE_REPO+
                 "/blob/"+commit+"/"+OVERSIZE_EYE_PATH)
     return OVERSIZE_CAP if valid else SIZE_CAP
@@ -165,7 +166,11 @@ def scan(row):
             ensure(isinstance(doc,dict),"DERIVED_JSON_ROOT_HOLD")
             return {"status":"VERIFIED_DERIVED_EXCLUDED","blob":row["gitBlobSha"],
                     "sha256":sha(body),"refs":[],"exclusion":"SELF_GENERATED_NOT_PRIMARY_SOURCE"}
-        refs,trunc=extract_references(doc,max_nodes=2_000_000 if source_cap(row)>SIZE_CAP else NODE_CAP)
+        # Retry only byte-verified documents that hit the node budget.
+        # Depth, source size, field and reference ceilings remain enforced.
+        refs,trunc=extract_references(doc)
+        if trunc:
+            refs,trunc=extract_references(doc,max_nodes=2_000_000)
         return {"status":"VERIFIED_TRUNCATED" if trunc else "VERIFIED","blob":row["gitBlobSha"],
                 "sha256":sha(body),"refs":refs}
     except Exception as e:
