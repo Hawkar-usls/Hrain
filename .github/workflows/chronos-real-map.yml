@@ -1,7 +1,7 @@
 name: CHRONOS real map browser check
 on:
   pull_request:
-    paths: ['chronos-r32.html', 'chronos.html', '.github/workflows/chronos-real-map.yml']
+    paths: ['chronos-inversions.html', 'chronos-r32.html', 'chronos.html', '.github/workflows/chronos-real-map.yml']
 permissions:
   contents: read
 jobs:
@@ -102,6 +102,17 @@ jobs:
               page.screenshot(path='chronos-r32.png',full_page=True)
               assert not errors,errors
               print("HR32_PASS 5642 decisions and 60 scored links")
+              page.click('a[href="./chronos-inversions.html"]')
+              page.wait_for_selector('#body tr')
+              assert page.locator('#body tr').count()==4
+              assert page.locator('#sat option').count()==31
+              page.locator('#t').press('Home')
+              assert 'Недостаточно' in page.inner_text('#count')
+              page.locator('#t').press('End')
+              assert 'Смена' in page.inner_text('#count')
+              assert not errors,errors
+              page.screenshot(path='inversions.png',full_page=True)
+              print('INV_BROWSER_PASS')
               browser.close()
           PY
       - uses: actions/upload-artifact@v4
@@ -110,5 +121,7 @@ jobs:
           path: |
             chronos.html
             chronos.png
+            chronos-inversions.html
+            inversions.png
             chronos-r32.html
             chronos-r32.png
