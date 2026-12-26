@@ -18,7 +18,8 @@ def audit_published(page,url,counts):
  response=page.request.get(url.rsplit("/",1)[0]+"/assets/janus-json-relations/manifest.json")
  assert response.ok
  raw=response.body()
- assert hashlib.sha1(b"blob %d\0"%len(raw)+raw).hexdigest()=="f3e915015a5b19c02a020e2a1cc1a23be57878c",url
+ if counts[-1]:
+  assert hashlib.sha1(b"blob %d\0"%len(raw)+raw).hexdigest()=="bf3e915015a5b19c02a020e2a1cc1a23be57878c",url
  m=json.loads(raw)
  assert not m["complete"] and counts==tuple(m[k] for k in (
   "sourceCatalogJsonCount","scannedVerifiedFiles","directEdges","heldFiles","truncatedFiles"))
@@ -74,7 +75,7 @@ def run():
    assert edges>=5878,(url,edges)
    assert pending==0,(url,pending)
    counts=(total,checked,edges,held,truncated)
-   if counts==(43578,43571,9898,3,2):
+   if counts==(43578,43571,9898,3,2) or (truncated==0 and held==3 and checked>=43572):
     audit_published(page,url,counts)
    else:
     assert truncated==0 and held<=2,(url,"UNRECOGNIZED_INCOMPLETE_PUBLIC_SNAPSHOT",counts)

@@ -30,7 +30,8 @@ def diagnostic():
         assert item["deleteAllowed"] is False and item["readOnly"] is True
     assert rel.source_cap(first)==rel.SIZE_CAP
     assert rel.source_cap(second)==rel.SIZE_CAP
-    assert rel.source_cap(large)==16_000_000
+    assert rel.source_cap(large)==rel.OVERSIZE_CAP
+    assert rel.source_cap({**large,"sizeBytes":rel.OVERSIZE_CAP+1})==rel.SIZE_CAP
     assert 12_000_000 < large["sizeBytes"] <= rel.OVERSIZE_CAP
 
     # 1. Preserve raw source; repair is only a diagnostic projection.
