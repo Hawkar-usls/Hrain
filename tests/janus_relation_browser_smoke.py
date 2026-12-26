@@ -23,14 +23,14 @@ def fetch(url):
 def packed(v):return (json.dumps(v,sort_keys=True,separators=(",",":"),ensure_ascii=False)+"\n").encode()
 def sha(b):return hashlib.sha256(b).hexdigest()
 def fixture():
-    revision=json.loads(fetch("https://api.github.com/repos/Hawkar-usls/Hrain/commits?path=assets/janus-json-atlas/manifest.json&per_page=1"))[0]["sha"]
-    root=fetch(BASE+revision+"/assets/janus-json-atlas/manifest.json")
+    # Use the exact checked-out catalog, avoiding a second, racing API revision.
+    root=(ROOT/"assets/janus-json-atlas/manifest.json").read_bytes()
     catalog=json.loads(root)
     files={}
     source=target=None
     for s in catalog["shards"]:
         if s["repository"]!="Hawkar-usls/Janus-Cosmos":continue
-        b=fetch(BASE+revision+"/"+s["path"])
+        b=(ROOT/s["path"]).read_bytes()
         assert sha(b)==s["sha256"]
         d=json.loads(b)
         for r in d["records"]:
@@ -67,6 +67,7 @@ def fixture():
 
 def main():
     files=fixture()
+    revision=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
     server=subprocess.Popen([sys.executable,"-m","http.server",str(PORT),"--bind","127.0.0.1",
                             "--directory",str(ROOT)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     time.sleep(0.8)
@@ -78,7 +79,13 @@ def main():
                 errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
                 def intercept(route):
                     u=route.request.url
-                    if u.startswith("https://api.github.com/repos/Hawkar-usls/Hrain/commits?path=assets/janus-json-relations/"):
+                    if u.startswith("https://api.github.com/repos/Hawkar-usls/Hrain/commits?path=assets/janus-json-atlas/"):
+                        route.fulfill(status=200,body=json.dumps([{"sha":revision}]),content_type="application/json")
+                    elif u.startswith(BASE+revision+"/assets/janus-json-atlas/"):
+                        name=u.split("/assets/janus-json-atlas/",1)[1]
+                        assert re.fullmatch(r"(?:manifest|shards/[0-9]{4})\.json",name)
+                        route.fulfill(status=200,body=(ROOT/"assets/janus-json-atlas"/name).read_bytes(),content_type="application/json")
+                    elif u.startswith("https://api.github.com/repos/Hawkar-usls/Hrain/commits?path=assets/janus-json-relations/"):
                         route.fulfill(status=200,body=json.dumps([{"sha":FAKE_SHA}]),content_type="application/json")
                     elif u.startswith(BASE+FAKE_SHA+"/assets/janus-json-relations/"):
                         name=u.split("/assets/janus-json-relations/",1)[1]
